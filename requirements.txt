@@ -1,0 +1,6 @@
+av==17.1.0
+fastapi==0.124.4
+numpy==2.2.6
+python-multipart==0.0.20
+sherpa-onnx==1.12.39
+uvicorn==0.38.0

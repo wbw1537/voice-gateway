@@ -1,0 +1,44 @@
+services:
+  voice-gateway:
+    image: ${HOMEVIEW_VOICE_IMAGE:?Set the tested Voice Gateway image}
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      VOICE_GATEWAY_LANGUAGE: zh
+      VOICE_GATEWAY_VOICES: '{"default":3,"female":3,"male":58}'
+      VOICE_GATEWAY_TOKEN_FILE: /run/voice-secrets/gateway-token
+      VOICE_TTS_PROVIDER: ${VOICE_TTS_PROVIDER:-kokoro}
+      VOICE_CLOUD_TTS_MODEL: ${VOICE_CLOUD_TTS_MODEL:-}
+      VOICE_CLOUD_TTS_VOICE: ${VOICE_CLOUD_TTS_VOICE:-}
+      VOICE_CLOUD_TTS_VOICES: ${VOICE_CLOUD_TTS_VOICES:-}
+      VOICE_CLOUD_TTS_API_KEY_FILE: ${VOICE_CLOUD_TTS_API_KEY_FILE:-}
+      VOICE_TTS_FALLBACK: ${VOICE_TTS_FALLBACK:-kokoro}
+    volumes:
+      - type: bind
+        source: ${HOMEVIEW_VOICE_SECRETS_PATH:-/etc/voice-gateway}
+        target: /run/voice-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:size=24m,nosuid,nodev,noexec
+    networks: [backend, default]
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    cpus: 2.0
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "python", "-B", "-c", "import http.client; c=http.client.HTTPConnection('127.0.0.1',4181,timeout=3); c.request('POST','/v1/audio/speech'); raise SystemExit(c.getresponse().status != 401)"]
+      start_period: 25s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  backend:
+    name: ${HOMEVIEW_VOICE_NETWORK:-homeview-voice-backend}
+    internal: true
+  default: {}
