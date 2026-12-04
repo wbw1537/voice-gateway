@@ -2,7 +2,9 @@
 
 The gateway is a standalone audio service for the personal Agent and any
 authenticated audio client. This repository contains the gateway and
-public-sample benchmarks. The target host is **voice-host**.
+public-sample benchmarks. See the [system architecture](https://github.com/wbw1537/personal-agent/blob/codex/homeview-agent/ARCHITECTURE.md) for
+client and proxy ownership, and [homelab operations](https://github.com/wbw1537/My_Server/blob/main/OPERATIONS.md#debian-voice-gateway)
+for the installed gateway release and deployment settings.
 
 The client API consists of exactly two authenticated POST routes.
 

@@ -1,5 +1,11 @@
 # Debian Voice Gateway deployment
 
+The public repository's Compose file is a baseline for the release documented
+here. The [homelab deployment Compose](https://github.com/wbw1537/My_Server/blob/main/services/homeview-voice-gateway/compose.yml)
+adds cloud STT configuration for the matching deployed Gateway revision. Use
+[homelab operations](https://github.com/wbw1537/My_Server/blob/main/OPERATIONS.md#debian-voice-gateway) for the current provider
+configuration and rollback evidence.
+
 Build an immutable Linux amd64 image on the development host. Use the
 offline runtime and the two model directories from the SHA-256-verified
 CR-20261122-007 package documented in [DEBIAN_BENCHMARK.md](DEBIAN_BENCHMARK.md).
