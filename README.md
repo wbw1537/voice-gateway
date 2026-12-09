@@ -22,6 +22,26 @@ can be selected without replacing the client API.
 
 ## Speech providers and request limits
 
+### Cloud and local STT
+
+`VOICE_STT_PROVIDER` defaults to `sensevoice` (local CPU). Set it to
+`openrouter` to enable cloud transcription via OpenRouter (transcoded to 16 kHz
+mono MP3 with `reasoning: {"effort": "none"}`).
+
+| Setting | OpenRouter default |
+| --- | --- |
+| `VOICE_CLOUD_STT_MODEL` | `qwen/qwen3.8-omni-flash` |
+| `VOICE_CLOUD_STT_BASE_URL` | `https://openrouter.ai` |
+| `VOICE_CLOUD_STT_TIMEOUT_SECONDS` | `12.0` (clamped to `1–30` seconds) |
+
+`VOICE_CLOUD_STT_API_KEY_FILE` (or `VOICE_CLOUD_STT_API_KEY` for local
+development) supplies the STT credential and falls back to
+`VOICE_CLOUD_TTS_API_KEY_FILE` / `VOICE_CLOUD_TTS_API_KEY` when unset.
+`VOICE_STT_FALLBACK` defaults to `sensevoice`; set `VOICE_STT_FALLBACK=none` to
+return HTTP 502 on upstream failure.
+
+### Cloud and local TTS
+
 `VOICE_TTS_PROVIDER` defaults to `kokoro`. Set it to `gemini` for Google AI
 Studio or `openrouter` for OpenRouter. With either cloud provider, the gateway
 sends speech text and the resolved voice to the configured upstream. Set
@@ -113,11 +133,11 @@ reads the submitted recording. Speaker voice choice belongs to the TTS
 voice alias. Speaker diarization or speaker verification, if needed, is a
 separate input feature.
 
-The gateway does not own the user conversation, scene dispatch, wake word or
+The gateway does not own the user conversation, UI dispatch, wake word or
 playback. The client captures and plays audio. The central Personal Agent
-owns the user turn and returns the short speech and Live XML independently.
-A same-origin transport in HomeView may continue to protect the client-facing
-credential from the browser.
+owns the user turn and returns spoken text and A2UI v1.0 dynamic UI
+independently. A same-origin transport in HomeView may continue to protect the
+client-facing credential from the browser.
 
 The offline [Debian CPU benchmark](DEBIAN_BENCHMARK.md#debian-results) passed
 under CR-20261122-007. SenseVoice measured 9.84% CER and warm P50/P95 of
@@ -135,3 +155,15 @@ through the Agent.
 - [DeepSeek ASR](https://api-docs.deepseek.com/guides/asr/) and [DeepSeek TTS](https://api-docs.deepseek.com/guides/tts/)
 - [Alibaba speech recognition options](https://www.alibabacloud.com/help/en/model-studio/non-realtime-speech-recognition-user-guide) and [Qwen TTS voices](https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-list)
 - [OpenAI transcription pricing](https://platform.openai.com/pricing) and [OpenAI TTS guidance](https://developers.openai.com/api/docs/guides/text-to-speech)
+
+## Related repositories
+
+| Repository | Active branch | Role |
+| --- | --- | --- |
+| [wbw1537/personal-agent](https://github.com/wbw1537/personal-agent) | [`codex/homeview-agent`](https://github.com/wbw1537/personal-agent/tree/codex/homeview-agent) | Core Pi SDK agent and authenticated `/v1/audio/*` proxy ([architecture](https://github.com/wbw1537/personal-agent/blob/codex/homeview-agent/ARCHITECTURE.md)) |
+| [wbw1537/voice-gateway](https://github.com/wbw1537/voice-gateway) | [`main`](https://github.com/wbw1537/voice-gateway) | This repository: stateless STT/TTS gateway (OpenRouter Qwen + SenseVoice/Kokoro fallback) |
+| [wbw1537/homeview](https://github.com/wbw1537/homeview) | [`codex/homeview-p1`](https://github.com/wbw1537/homeview/tree/codex/homeview-p1) | Vue kiosk, Surface Runtime and Web Audio playback client |
+| [wbw1537/knowledge-service](https://github.com/wbw1537/knowledge-service) | [`main`](https://github.com/wbw1537/knowledge-service) | Multi-domain SQLite+FTS5 knowledge graph MCP |
+| [wbw1537/worker-orchestrator-mcp](https://github.com/wbw1537/worker-orchestrator-mcp) | [`main`](https://github.com/wbw1537/worker-orchestrator-mcp) | Multi-backend coding worker MCP (`codex`, `agy`, `pi`) |
+| [wbw1537/astrbot_plugin_personal_agent_bridge](https://github.com/wbw1537/astrbot_plugin_personal_agent_bridge) | [`main`](https://github.com/wbw1537/astrbot_plugin_personal_agent_bridge) | AstrBot IM channel bridge |
+| [wbw1537/My_Server](https://github.com/wbw1537/My_Server) *(private)* | [`main`](https://github.com/wbw1537/My_Server) | Homelab deployment ([`services/homeview-voice-gateway`](https://github.com/wbw1537/My_Server/tree/main/services/homeview-voice-gateway)), [`homeview-wake`](https://github.com/wbw1537/My_Server/tree/main/services/nodedeck/wake) and operations runbooks |
